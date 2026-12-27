@@ -186,3 +186,51 @@ This project is available for educational and portfolio purposes.
 ### Home Page
 
 ![DrivePro Home Page](screenshots/home.png)
+
+### Admin Dashboard
+
+![DrivePro Admin Dashboard](screenshots/admin-dashboard.png)
+
+### Student Dashboard
+
+![DrivePro Student Dashboard](screenshots/student-dashboard.png)
+
+### Instructor Dashboard
+
+![DrivePro Instructor Dashboard](screenshots/instructor-dashboard.png)
+
+### Student Management
+
+![DrivePro Student Management](screenshots/student-management.png)
+
+### Instructor Management
+
+![DrivePro Instructor Management](screenshots/instructor-management.png)
+
+### Course Management
+
+![DrivePro Course Management](screenshots/course-management.png)
+
+### Vehicle Management
+
+![DrivePro Vehicle Management](screenshots/vehicle-management.png)
+
+### Booking Management
+
+![DrivePro Booking Management](screenshots/booking-management.png)
+
+### Enrollment Management
+
+![DrivePro Enrollment Management](screenshots/enrollment-management.png)
+
+### Attendance Management
+
+![DrivePro Attendance Management](screenshots/attendance-management.png)
+
+### Payment Management
+
+![DrivePro Payment Management](screenshots/payment-management.png)
+
+### Student Progress
+
+![DrivePro Student Progress](screenshots/student-progress.png)
