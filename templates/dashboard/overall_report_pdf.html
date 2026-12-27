@@ -1,0 +1,343 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+
+    <style>
+        @page {
+            size: A4 landscape;
+            margin: 20px;
+        }
+
+        body {
+            font-family: Helvetica, sans-serif;
+            font-size: 9px;
+            color: #333333;
+        }
+
+        h1 {
+            color: #123d70;
+            text-align: center;
+            font-size: 22px;
+        }
+
+        h2 {
+            color: #123d70;
+            font-size: 14px;
+            margin-top: 20px;
+            border-bottom: 2px solid #2474c7;
+            padding-bottom: 5px;
+        }
+
+        .subtitle {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+
+        th {
+            background-color: #123d70;
+            color: white;
+            padding: 6px;
+            text-align: left;
+        }
+
+        td {
+            border: 1px solid #cccccc;
+            padding: 5px;
+        }
+
+        .summary td {
+            font-weight: bold;
+        }
+
+        .section {
+            page-break-inside: avoid;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #666666;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>DRIVEPRO</h1>
+
+<p class="subtitle">
+    Complete Driving School Management Report<br>
+    Generated on: {{ report_date|date:"d-m-Y" }}
+</p>
+
+<h2>1. Overall Summary</h2>
+
+<table class="summary">
+    <tr>
+        <th>Category</th>
+        <th>Total</th>
+    </tr>
+    <tr><td>Students</td><td>{{ total_students }}</td></tr>
+    <tr><td>Instructors</td><td>{{ total_instructors }}</td></tr>
+    <tr><td>Courses</td><td>{{ total_courses }}</td></tr>
+    <tr><td>Vehicles</td><td>{{ total_vehicles }}</td></tr>
+    <tr><td>Bookings</td><td>{{ total_bookings }}</td></tr>
+    <tr><td>Enrollments</td><td>{{ total_enrollments }}</td></tr>
+    <tr><td>Payments Received</td><td>Rs. {{ total_payments }}</td></tr>
+    <tr><td>Pending Course Balance</td><td>Rs. {{ total_balance }}</td></tr>
+</table>
+
+<h2>2. Student Details</h2>
+
+<table>
+    <tr>
+        <th>Username</th>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Phone</th>
+        <th>Address</th>
+    </tr>
+    {% for s in students %}
+    <tr>
+        <td>{{ s.user.username }}</td>
+        <td>{{ s.user.first_name }} {{ s.user.last_name }}</td>
+        <td>{{ s.user.email }}</td>
+        <td>{{ s.phone }}</td>
+        <td>{{ s.address }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5">No students found.</td></tr>
+    {% endfor %}
+</table>
+
+<h2>3. Instructor Details</h2>
+
+<table>
+    <tr>
+        <th>Username</th>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Phone</th>
+        <th>Address</th>
+    </tr>
+    {% for i in instructors %}
+    <tr>
+        <td>{{ i.user.username }}</td>
+        <td>{{ i.user.first_name }} {{ i.user.last_name }}</td>
+        <td>{{ i.user.email }}</td>
+        <td>{{ i.phone }}</td>
+        <td>{{ i.address }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5">No instructors found.</td></tr>
+    {% endfor %}
+</table>
+
+<h2>4. Course Details</h2>
+
+<table>
+    <tr>
+        <th>Course</th>
+        <th>Vehicle Type</th>
+        <th>Gear Type</th>
+        <th>Duration</th>
+        <th>Lessons</th>
+        <th>Fees</th>
+        <th>Active</th>
+    </tr>
+    {% for c in courses %}
+    <tr>
+        <td>{{ c.name }}</td>
+        <td>{{ c.get_vehicle_type_display }}</td>
+        <td>{{ c.get_gear_type_display }}</td>
+        <td>{{ c.duration_days }} days</td>
+        <td>{{ c.total_lessons }}</td>
+        <td>Rs. {{ c.fees }}</td>
+        <td>{{ c.is_active|yesno:"Yes,No" }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="7">No courses found.</td></tr>
+    {% endfor %}
+</table>
+
+<h2>5. Vehicle Details</h2>
+
+<table>
+    <tr>
+        <th>Registration</th>
+        <th>Brand</th>
+        <th>Model</th>
+        <th>Type</th>
+        <th>Year</th>
+        <th>Insurance Expiry</th>
+        <th>Instructor</th>
+        <th>Status</th>
+    </tr>
+    {% for v in vehicles %}
+    <tr>
+        <td>{{ v.registration_number }}</td>
+        <td>{{ v.brand }}</td>
+        <td>{{ v.model }}</td>
+        <td>{{ v.get_vehicle_type_display }}</td>
+        <td>{{ v.manufacture_year }}</td>
+        <td>{{ v.insurance_expiry }}</td>
+        <td>{{ v.assigned_instructor.user.username|default:"-" }}</td>
+        <td>{{ v.get_status_display }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="8">No vehicles found.</td></tr>
+    {% endfor %}
+</table>
+
+<h2>6. Booking Details</h2>
+
+<table>
+    <tr>
+        <th>Student</th>
+        <th>Course</th>
+        <th>Instructor</th>
+        <th>Vehicle</th>
+        <th>Booking Date</th>
+        <th>Lesson Date</th>
+        <th>Time</th>
+        <th>Status</th>
+    </tr>
+    {% for b in bookings %}
+    <tr>
+        <td>{{ b.student.user.username }}</td>
+        <td>{{ b.course.name }}</td>
+        <td>{{ b.instructor.user.username }}</td>
+        <td>{{ b.vehicle.registration_number }}</td>
+        <td>{{ b.booking_date }}</td>
+        <td>{{ b.lesson_date }}</td>
+        <td>{{ b.start_time }} - {{ b.end_time }}</td>
+        <td>{{ b.get_status_display }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="8">No bookings found.</td></tr>
+    {% endfor %}
+</table>
+
+<h2>7. Course Enrollment Details</h2>
+
+<table>
+    <tr>
+        <th>Student</th>
+        <th>Course</th>
+        <th>Enrollment Date</th>
+        <th>Total Fee</th>
+        <th>Paid</th>
+        <th>Balance</th>
+        <th>Status</th>
+    </tr>
+    {% for e in enrollments %}
+    <tr>
+        <td>{{ e.student.user.username }}</td>
+        <td>{{ e.course.name }}</td>
+        <td>{{ e.enrollment_date }}</td>
+        <td>Rs. {{ e.total_fee }}</td>
+        <td>Rs. {{ e.amount_paid }}</td>
+        <td>Rs. {{ e.remaining_balance }}</td>
+        <td>{{ e.get_status_display }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="7">No enrollments found.</td></tr>
+    {% endfor %}
+</table>
+
+<h2>8. Attendance Details</h2>
+
+<table>
+    <tr>
+        <th>Student</th>
+        <th>Course</th>
+        <th>Instructor</th>
+        <th>Lesson Date</th>
+        <th>Attendance</th>
+        <th>Remarks</th>
+    </tr>
+    {% for a in attendance_records %}
+    <tr>
+        <td>{{ a.booking.student.user.username }}</td>
+        <td>{{ a.booking.course.name }}</td>
+        <td>{{ a.booking.instructor.user.username }}</td>
+        <td>{{ a.booking.lesson_date }}</td>
+        <td>{{ a.get_status_display }}</td>
+        <td>{{ a.remarks }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">No attendance records found.</td></tr>
+    {% endfor %}
+</table>
+
+<h2>9. Student Learning Progress</h2>
+
+<table>
+    <tr>
+        <th>Student</th>
+        <th>Course</th>
+        <th>Total Lessons</th>
+        <th>Completed Lessons</th>
+        <th>Progress (%)</th>
+        <th>Attendance (%)</th>
+        <th>Course Status</th>
+    </tr>
+    {% for p in progress_rows %}
+    <tr>
+        <td>{{ p.student }}</td>
+        <td>{{ p.course }}</td>
+        <td>{{ p.total_lessons }}</td>
+        <td>{{ p.completed_lessons }}</td>
+        <td>{{ p.progress_percentage }}%</td>
+        <td>{{ p.attendance_percentage }}%</td>
+        <td>{{ p.status }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="7">No progress records found.</td></tr>
+    {% endfor %}
+</table>
+
+<h2>10. Payment Details</h2>
+
+<table>
+    <tr>
+        <th>Student</th>
+        <th>Course</th>
+        <th>Amount</th>
+        <th>Method</th>
+        <th>Status</th>
+        <th>Transaction ID</th>
+        <th>Payment Date</th>
+        <th>Received By</th>
+    </tr>
+    {% for p in payments %}
+    <tr>
+        <td>{{ p.enrollment.student.user.username }}</td>
+        <td>{{ p.enrollment.course.name }}</td>
+        <td>Rs. {{ p.amount }}</td>
+        <td>{{ p.get_payment_method_display }}</td>
+        <td>{{ p.get_payment_status_display }}</td>
+        <td>{{ p.transaction_id|default:"-" }}</td>
+        <td>{{ p.payment_date }}</td>
+        <td>{{ p.received_by.username|default:"-" }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="8">No payment records found.</td></tr>
+    {% endfor %}
+</table>
+
+<p class="footer">
+    DrivePro Driving School Management System<br>
+    End of Overall Report
+</p>
+
+</body>
+</html>

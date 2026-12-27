@@ -1,0 +1,142 @@
+
+{% extends 'dashboard/admin_base.html' %}
+
+{% block title %}Manage Instructors | DrivePro{% endblock %}
+
+{% block page_heading %}Instructor Management{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+    <div>
+        <h2 class="fw-bold" style="color:#1455a0;">
+            Instructor Management
+        </h2>
+
+        <p class="text-muted">
+            View and manage all driving instructors.
+        </p>
+    </div>
+
+    <a href="{% url 'add_instructor' %}" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1"></i> Add Instructor
+    </a>
+
+</div>
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-success alert-dismissible fade show">
+            {{ message }}
+            <button type="button" class="btn-close"
+                    data-bs-dismiss="alert"></button>
+        </div>
+    {% endfor %}
+{% endif %}
+
+<div class="bg-white p-4 rounded-3 shadow-sm">
+
+   <form method="GET" class="mb-4">
+    <div class="input-group">
+
+        <input type="text"
+               name="search"
+               class="form-control"
+               placeholder="Search instructors..."
+               value="{{ search_query }}">
+
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-search me-1"></i> Search
+        </button>
+
+        <a href="{% url 'manage_instructors' %}"
+           class="btn btn-secondary">
+            Reset
+        </a>
+
+    </div>
+</form>
+
+    <div class="table-responsive">
+
+        <table class="table table-bordered table-hover align-middle">
+
+            <thead class="table-primary">
+
+                <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Address</th>
+                    <th>Action</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for instructor in instructors %}
+
+                <tr>
+
+                    <td>{{ forloop.counter }}</td>
+
+                    <td>
+                        {{ instructor.user.first_name }}
+                        {{ instructor.user.last_name }}
+                    </td>
+
+                    <td>{{ instructor.user.username }}</td>
+
+                    <td>{{ instructor.user.email }}</td>
+
+                    <td>{{ instructor.phone }}</td>
+
+                    <td>{{ instructor.address|default:"-" }}</td>
+
+                    <td>
+
+                        <a href="{% url 'edit_instructor' instructor.id %}"
+                           class="btn btn-sm btn-primary mb-1">
+                            <i class="bi bi-pencil-square"></i> Edit
+                        </a>
+
+                        <form method="POST"
+                              action="{% url 'delete_instructor' instructor.id %}"
+                              style="display:inline;"
+                              onsubmit="return confirm('Are you sure you want to delete this instructor?');">
+
+                            {% csrf_token %}
+
+                            <button type="submit" class="btn btn-sm btn-danger">
+                                <i class="bi bi-trash"></i> Delete
+                            </button>
+
+                        </form>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">
+                        No instructors found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

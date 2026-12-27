@@ -1,0 +1,142 @@
+
+{% extends 'dashboard/admin_base.html' %}
+
+{% block title %}General Reports | DrivePro{% endblock %}
+
+{% block page_heading %}General Reports{% endblock %}
+
+{% block content %}
+
+<div class="mb-4">
+    <h2 class="fw-bold" style="color:#1455a0;">
+        <i class="bi bi-file-earmark-bar-graph me-2"></i>
+        General Reports
+    </h2>
+
+    <p class="text-muted">
+        Overview of driving school operations and activities.
+    </p>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row g-4">
+
+    <!-- Total Students -->
+    <div class="col-md-6 col-lg-4">
+        <div class="bg-white p-4 rounded-3 shadow-sm h-100">
+            <i class="bi bi-people fs-2" style="color:#1455a0;"></i>
+            <h2 class="fw-bold mt-3" style="color:#1455a0;">
+                {{ total_students }}
+            </h2>
+            <p class="text-muted mb-0">Total Students</p>
+        </div>
+    </div>
+
+    <!-- Total Instructors -->
+    <div class="col-md-6 col-lg-4">
+        <div class="bg-white p-4 rounded-3 shadow-sm h-100">
+            <i class="bi bi-person-badge fs-2" style="color:#1455a0;"></i>
+            <h2 class="fw-bold mt-3" style="color:#1455a0;">
+                {{ total_instructors }}
+            </h2>
+            <p class="text-muted mb-0">Total Instructors</p>
+        </div>
+    </div>
+
+    <!-- Total Courses -->
+    <div class="col-md-6 col-lg-4">
+        <div class="bg-white p-4 rounded-3 shadow-sm h-100">
+            <i class="bi bi-book fs-2" style="color:#1455a0;"></i>
+            <h2 class="fw-bold mt-3" style="color:#1455a0;">
+                {{ total_courses }}
+            </h2>
+            <p class="text-muted mb-0">Total Courses</p>
+        </div>
+    </div>
+
+    <!-- Total Bookings -->
+    <div class="col-md-6 col-lg-3">
+        <div class="bg-white p-4 rounded-3 shadow-sm h-100">
+            <i class="bi bi-calendar-check fs-2 text-primary"></i>
+            <h2 class="fw-bold mt-3">{{ total_bookings }}</h2>
+            <p class="text-muted mb-0">Total Bookings</p>
+        </div>
+    </div>
+
+    <!-- Pending Bookings -->
+    <div class="col-md-6 col-lg-3">
+        <div class="bg-white p-4 rounded-3 shadow-sm h-100">
+            <i class="bi bi-clock-history fs-2 text-warning"></i>
+            <h2 class="fw-bold mt-3">{{ pending_bookings }}</h2>
+            <p class="text-muted mb-0">Pending Bookings</p>
+        </div>
+    </div>
+
+    <!-- Confirmed Bookings -->
+    <div class="col-md-6 col-lg-3">
+        <div class="bg-white p-4 rounded-3 shadow-sm h-100">
+            <i class="bi bi-check-circle fs-2 text-primary"></i>
+            <h2 class="fw-bold mt-3">{{ confirmed_bookings }}</h2>
+            <p class="text-muted mb-0">Confirmed Bookings</p>
+        </div>
+    </div>
+
+    <!-- Completed Bookings -->
+    <div class="col-md-6 col-lg-3">
+        <div class="bg-white p-4 rounded-3 shadow-sm h-100">
+            <i class="bi bi-check-circle-fill fs-2 text-success"></i>
+            <h2 class="fw-bold mt-3">{{ completed_bookings }}</h2>
+            <p class="text-muted mb-0">Completed Bookings</p>
+        </div>
+    </div>
+
+</div>
+
+<!-- Report Links -->
+<div class="bg-white p-4 rounded-3 shadow-sm mt-4">
+
+    <h5 class="fw-bold mb-3">Detailed Reports</h5>
+
+    <a href="{% url 'manage_bookings' %}"
+       class="btn btn-outline-primary me-2 mb-2">
+        <i class="bi bi-calendar-check me-1"></i>
+        Booking Details
+    </a>
+
+    <a href="{% url 'manage_students' %}"
+       class="btn btn-outline-primary me-2 mb-2">
+        <i class="bi bi-people me-1"></i>
+        Student Details
+    </a>
+
+    <a href="{% url 'payment_reports' %}"
+       class="btn btn-outline-primary me-2 mb-2">
+        <i class="bi bi-cash-stack me-1"></i>
+        Payment Reports
+    </a>
+
+    <hr class="my-4">
+
+    <h5 class="fw-bold mb-3">Download Overall Report</h5>
+
+    <p class="text-muted">
+        Download complete driving school data, including students,
+        instructors, courses, vehicles, bookings, enrollments,
+        attendance, progress and payments.
+    </p>
+
+    <a href="{% url 'download_overall_pdf' %}"
+       class="btn btn-danger me-2 mb-2">
+        <i class="bi bi-file-earmark-pdf me-1"></i>
+        Download PDF
+    </a>
+
+    <a href="{% url 'download_overall_excel' %}"
+       class="btn btn-success mb-2">
+        <i class="bi bi-file-earmark-excel me-1"></i>
+        Download Excel
+    </a>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,546 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Dashboard | DrivePro</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        body {
+            background: #f0f4f8;
+            font-family: Arial, sans-serif;
+        }
+
+        .navbar {
+            background: #1455a0;
+        }
+
+        .dashboard-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.06);
+            height: 100%;
+        }
+
+        .dashboard-card h5 {
+            color: #1455a0;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .course-item {
+            background: #f8faff;
+            border: 1px solid #e1e8f0;
+            border-radius: 8px;
+            padding: 12px;
+        }
+
+        .btn-primary {
+            background: #1455a0;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: #0d3d75;
+        }
+
+        .booking-table th {
+            white-space: nowrap;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-dark px-4 py-3">
+
+    <span class="navbar-brand fw-bold">
+        DrivePro | Student
+    </span>
+
+    <a href="{% url 'logout' %}" class="btn btn-light">
+        Logout
+    </a>
+
+</nav>
+
+
+<!-- DASHBOARD -->
+<div class="container-fluid px-4 py-5">
+
+    <h2 class="mb-2">
+        Welcome, {{ request.user.first_name|default:request.user.username }}!
+    </h2>
+
+    <p class="text-muted mb-4">
+        Welcome to your student dashboard.
+    </p>
+
+
+    <div class="row g-4">
+        <!-- MY NOTIFICATIONS -->
+    <div class="col-md-4">
+
+        <div class="dashboard-card">
+
+        <h5>My Notifications</h5>
+
+        <p class="text-muted">
+            Stay updated about your bookings, lessons and payments.
+        </p>
+
+        <a href="{% url 'student_notifications' %}"
+           class="btn btn-primary btn-sm">
+            View Notifications
+        </a>
+        </div>
+
+</div>
+
+
+        <!-- MY PROFILE -->
+        <div class="col-md-4">
+
+            <div class="dashboard-card">
+
+                <h5>My Profile</h5>
+
+                <p class="text-muted">
+                    View your personal details.
+                </p>
+
+                <p>
+                    <strong>Name:</strong>
+                    {{ request.user.first_name }} {{ request.user.last_name }}
+                </p>
+
+                <p>
+                    <strong>Username:</strong>
+                    {{ request.user.username }}
+                </p>
+
+                <p>
+                    <strong>Email:</strong>
+                    {{ request.user.email }}
+                </p>
+
+                <p>
+                    <strong>Phone:</strong>
+                    {{ profile.phone|default:"Not provided" }}
+                </p>
+
+                <p>
+                    <strong>Address:</strong>
+                    {{ profile.address|default:"Not provided" }}
+                </p>
+
+                <a href="{% url 'my_profile' %}"
+                   class="btn btn-primary btn-sm">
+                    View Profile
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <!-- DRIVING COURSES -->
+        <div class="col-md-4">
+
+            <div class="dashboard-card">
+
+                <h5>Driving Courses</h5>
+
+                <p class="text-muted">
+                    Explore available driving courses.
+                </p>
+
+                {% for course in courses %}
+
+                    <div class="course-item mb-3">
+
+                        <h6 class="fw-bold">
+                            {{ course.name }}
+                        </h6>
+
+                        <p class="mb-1">
+                            <strong>Vehicle:</strong>
+                            {{ course.get_vehicle_type_display }}
+                        </p>
+
+                        <p class="mb-1">
+                            <strong>Duration:</strong>
+                            {{ course.duration_days }} days
+                        </p>
+
+                        <p class="mb-0">
+                            <strong>Course Fee:</strong>
+                            ₹{{ course.fees }}
+                        </p>
+
+                    </div>
+
+                {% empty %}
+
+                    <p class="text-muted">
+                        No courses are currently available.
+                    </p>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+
+        <!-- MY LEARNING PROGRESS -->
+<div class="col-md-4">
+
+    <div class="dashboard-card">
+
+        <h5>My Learning Progress</h5>
+
+        <p class="text-muted">
+            Track your completed lessons, attendance and payments.
+        </p>
+
+        <a href="{% url 'my_learning_progress' %}"
+           class="btn btn-primary btn-sm">
+            View My Progress
+        </a>
+
+    </div>
+
+</div>
+
+        <!-- MY BOOKINGS -->
+        <div class="col-md-12">
+
+            <div class="dashboard-card">
+
+                <h5>My Bookings</h5>
+
+                <p class="text-muted">
+                    View your scheduled driving lessons and lesson history.
+                </p>
+
+                {% if bookings %}
+
+                    <div class="table-responsive mt-3">
+
+                        <table class="table table-bordered table-hover align-middle booking-table">
+
+                            <thead class="table-light">
+
+                                <tr>
+                                    <th>Booking ID</th>
+                                    <th>Course</th>
+                                    <th>Instructor</th>
+                                    <th>Vehicle</th>
+                                    <th>Lesson Date</th>
+                                    <th>Time</th>
+                                    <th>Status</th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                {% for booking in bookings %}
+
+                                    <tr>
+
+                                        <td>
+                                            <a href="{% url 'student_booking_details' booking.id %}"
+                                               class="text-primary fw-bold text-decoration-none">
+                                                #{{ booking.id }}
+                                            </a>
+                                        </td>
+
+                                        <td>
+                                            {{ booking.course.name }}
+                                        </td>
+
+                                        <td>
+                                            {{ booking.instructor.user.get_full_name|default:booking.instructor.user.username }}
+                                        </td>
+
+                                        <td>
+                                            {{ booking.vehicle }}
+                                        </td>
+
+                                        <td>
+                                            {{ booking.lesson_date|date:"d-m-Y" }}
+                                        </td>
+
+                                        <td>
+                                            {{ booking.start_time|time:"h:i A" }}
+                                            -
+                                            {{ booking.end_time|time:"h:i A" }}
+                                        </td>
+
+                                        <td>
+
+                                            {% if booking.status == 'COMPLETED' %}
+
+                                                <span class="badge bg-success">
+                                                    Completed
+                                                </span>
+
+                                            {% elif booking.status == 'CONFIRMED' %}
+
+                                                <span class="badge bg-primary">
+                                                    Confirmed
+                                                </span>
+
+                                            {% elif booking.status == 'CANCELLED' %}
+
+                                                <span class="badge bg-danger">
+                                                    Cancelled
+                                                </span>
+
+                                            {% else %}
+
+                                                <span class="badge bg-warning text-dark">
+                                                    Pending
+                                                </span>
+
+                                            {% endif %}
+
+                                        </td>
+
+                                    </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="text-center py-4">
+
+                        <h6 class="text-muted">
+                            No Driving Lessons Found
+                        </h6>
+
+                        <p class="text-muted mb-0">
+                            Your driving lesson bookings will appear here.
+                        </p>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <!-- MY LESSON SCHEDULE -->
+        <div class="col-md-12">
+
+            <div class="dashboard-card">
+
+                <h5>My Lesson Schedule</h5>
+
+                <p class="text-muted">
+                    View your upcoming and completed driving lessons.
+                </p>
+
+
+                <!-- UPCOMING LESSONS -->
+                <h6 class="fw-bold mt-4 mb-3">
+                    Upcoming Lessons
+                </h6>
+
+                {% if upcoming_lessons %}
+
+                    <div class="table-responsive">
+
+                        <table class="table table-bordered table-hover align-middle booking-table">
+
+                            <thead class="table-light">
+
+                                <tr>
+                                    <th>Booking ID</th>
+                                    <th>Course</th>
+                                    <th>Instructor</th>
+                                    <th>Lesson Date</th>
+                                    <th>Time</th>
+                                    <th>Status</th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                {% for booking in upcoming_lessons %}
+
+                                    <tr>
+
+                                        <td>
+                                            <a href="{% url 'student_booking_details' booking.id %}"
+                                               class="text-primary fw-bold text-decoration-none">
+                                                #{{ booking.id }}
+                                            </a>
+                                        </td>
+
+                                        <td>
+                                            {{ booking.course.name }}
+                                        </td>
+
+                                        <td>
+                                            {{ booking.instructor.user.get_full_name|default:booking.instructor.user.username }}
+                                        </td>
+
+                                        <td>
+                                            {{ booking.lesson_date|date:"d-m-Y" }}
+                                        </td>
+
+                                        <td>
+                                            {{ booking.start_time|time:"h:i A" }}
+                                            -
+                                            {{ booking.end_time|time:"h:i A" }}
+                                        </td>
+
+                                        <td>
+
+                                            {% if booking.status == 'CONFIRMED' %}
+
+                                                <span class="badge bg-primary">
+                                                    Confirmed
+                                                </span>
+
+                                            {% else %}
+
+                                                <span class="badge bg-warning text-dark">
+                                                    Pending
+                                                </span>
+
+                                            {% endif %}
+
+                                        </td>
+
+                                    </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                {% else %}
+
+                    <p class="text-muted">
+                        No upcoming driving lessons scheduled.
+                    </p>
+
+                {% endif %}
+
+
+                <!-- COMPLETED LESSONS -->
+                <h6 class="fw-bold mt-4 mb-3">
+                    Completed Lessons
+                </h6>
+
+                {% if completed_lessons %}
+
+                    <div class="table-responsive">
+
+                        <table class="table table-bordered table-hover align-middle booking-table">
+
+                            <thead class="table-light">
+
+                                <tr>
+                                    <th>Booking ID</th>
+                                    <th>Course</th>
+                                    <th>Instructor</th>
+                                    <th>Lesson Date</th>
+                                    <th>Time</th>
+                                    <th>Status</th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                {% for booking in completed_lessons %}
+
+                                    <tr>
+
+                                        <td>
+                                            <a href="{% url 'student_booking_details' booking.id %}"
+                                               class="text-primary fw-bold text-decoration-none">
+                                                #{{ booking.id }}
+                                            </a>
+                                        </td>
+
+                                        <td>
+                                            {{ booking.course.name }}
+                                        </td>
+
+                                        <td>
+                                            {{ booking.instructor.user.get_full_name|default:booking.instructor.user.username }}
+                                        </td>
+
+                                        <td>
+                                            {{ booking.lesson_date|date:"d-m-Y" }}
+                                        </td>
+
+                                        <td>
+                                            {{ booking.start_time|time:"h:i A" }}
+                                            -
+                                            {{ booking.end_time|time:"h:i A" }}
+                                        </td>
+
+                                        <td>
+                                            <span class="badge bg-success">
+                                                Completed
+                                            </span>
+                                        </td>
+
+                                    </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                {% else %}
+
+                    <p class="text-muted">
+                        No completed driving lessons yet.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+    </div>
+
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

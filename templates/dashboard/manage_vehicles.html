@@ -1,0 +1,143 @@
+
+{% extends 'dashboard/admin_base.html' %}
+
+{% block title %}Manage Vehicles | DrivePro{% endblock %}
+
+{% block page_heading %}Vehicle Management{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+    <div>
+        <h2 class="fw-bold" style="color:#1455a0;">
+            Vehicle Management
+        </h2>
+
+        <p class="text-muted">
+            View and manage all driving school vehicles.
+        </p>
+    </div>
+
+    <a href="{% url 'add_vehicle' %}" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1"></i> Add New Vehicle
+    </a>
+
+</div>
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-success alert-dismissible fade show">
+            {{ message }}
+            <button type="button" class="btn-close"
+                    data-bs-dismiss="alert"></button>
+        </div>
+    {% endfor %}
+{% endif %}
+
+<div class="bg-white p-4 rounded-3 shadow-sm">
+
+    <div class="table-responsive">
+
+        <table class="table table-bordered table-hover align-middle">
+
+            <thead class="table-primary">
+
+                <tr>
+                    <th>#</th>
+                    <th>Registration Number</th>
+                    <th>Brand</th>
+                    <th>Model</th>
+                    <th>Vehicle Type</th>
+                    <th>Year</th>
+                    <th>Instructor</th>
+                    <th>Insurance Expiry</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for vehicle in vehicles %}
+
+                <tr>
+
+                    <td>{{ forloop.counter }}</td>
+
+                    <td>{{ vehicle.registration_number }}</td>
+
+                    <td>{{ vehicle.brand }}</td>
+
+                    <td>{{ vehicle.model }}</td>
+
+                    <td>{{ vehicle.get_vehicle_type_display }}</td>
+
+                    <td>{{ vehicle.manufacture_year }}</td>
+
+                    <td>
+                        {% if vehicle.assigned_instructor %}
+                            {{ vehicle.assigned_instructor.user.get_full_name }}
+                        {% else %}
+                            <span class="text-muted">Not Assigned</span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ vehicle.insurance_expiry|date:"d-m-Y" }}</td>
+
+                    <td>
+                        {% if vehicle.status == 'AVAILABLE' %}
+                            <span class="badge bg-success">Available</span>
+                        {% elif vehicle.status == 'IN_USE' %}
+                            <span class="badge bg-primary">In Use</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">
+                                Under Maintenance
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+
+                        <a href="{% url 'edit_vehicle' vehicle.id %}"
+                           class="btn btn-sm btn-warning mb-1">
+                            <i class="bi bi-pencil-square"></i> Edit
+                        </a>
+
+                        <form method="POST"
+                              action="{% url 'delete_vehicle' vehicle.id %}"
+                              style="display:inline;"
+                              onsubmit="return confirm('Are you sure you want to delete this vehicle?');">
+
+                            {% csrf_token %}
+
+                            <button type="submit" class="btn btn-sm btn-danger">
+                                <i class="bi bi-trash"></i> Delete
+                            </button>
+
+                        </form>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="10" class="text-center text-muted py-4">
+                        No vehicles have been registered yet.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

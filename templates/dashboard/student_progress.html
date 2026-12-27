@@ -1,0 +1,160 @@
+
+{% extends 'dashboard/admin_base.html' %}
+
+{% block title %}Student Progress Tracking | DrivePro{% endblock %}
+
+{% block page_heading %}Student Progress Tracking{% endblock %}
+
+{% block content %}
+
+<style>
+    .page-card {
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+    }
+
+    .page-title {
+        color: #17365d;
+        font-weight: bold;
+    }
+
+    .table th {
+        background: #1455a0;
+        color: white;
+        white-space: nowrap;
+    }
+</style>
+
+<div class="page-card">
+
+    <h2 class="page-title mb-4">
+        Student Progress Tracking
+    </h2>
+
+    <div class="table-responsive">
+
+        <table class="table table-bordered table-hover align-middle">
+
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Student</th>
+                    <th>Course</th>
+                    <th>Lessons</th>
+                    <th>Progress</th>
+                    <th>Attendance</th>
+                    <th>Paid Amount</th>
+                    <th>Pending Balance</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for item in progress_data %}
+
+                <tr>
+
+                    <td>{{ forloop.counter }}</td>
+
+                    <td>
+                        {{ item.enrollment.student.user.username }}
+                    </td>
+
+                    <td>
+                        {{ item.enrollment.course.name }}
+                    </td>
+
+                    <td>
+                        <strong>{{ item.completed_lessons }}</strong>
+                        / {{ item.total_lessons }}
+
+                        <br>
+
+                        <small class="text-muted">
+                            {{ item.remaining_lessons }} remaining
+                        </small>
+                    </td>
+
+                    <td style="min-width:150px;">
+
+                        <div class="progress" style="height:10px;">
+
+                            <div class="progress-bar bg-success"
+                                 style="width: {{ item.progress_percentage }}%;">
+                            </div>
+
+                        </div>
+
+                        <small>{{ item.progress_percentage }}%</small>
+
+                    </td>
+
+                    <td>
+                        {{ item.attendance_percentage }}%
+                    </td>
+
+                    <td>
+                        ₹{{ item.amount_paid }}
+                    </td>
+
+                    <td>
+                        ₹{{ item.pending_balance }}
+                    </td>
+
+                    <td>
+
+                        {% if item.enrollment.status == 'COMPLETED' %}
+
+                            <span class="badge bg-success">
+                                Completed
+                            </span>
+
+                        {% elif item.enrollment.status == 'CANCELLED' %}
+
+                            <span class="badge bg-danger">
+                                Cancelled
+                            </span>
+
+                        {% elif item.progress_percentage >= 100 %}
+
+                            <span class="badge bg-info">
+                                Lessons Completed
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge bg-warning text-dark">
+                                In Progress
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="9"
+                        class="text-center text-muted py-4">
+
+                        No student enrollments found.
+
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

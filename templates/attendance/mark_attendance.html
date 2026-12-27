@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mark Attendance | DrivePro</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div class="container mt-5">
+
+    <div class="card shadow mx-auto" style="max-width: 650px;">
+
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">Mark Student Attendance</h4>
+        </div>
+
+        <div class="card-body">
+
+            <div class="mb-4">
+                <p><strong>Student:</strong>
+                    {{ booking.student.user.get_full_name|default:booking.student.user.username }}
+                </p>
+
+                <p><strong>Course:</strong> {{ booking.course.name }}</p>
+
+                <p><strong>Instructor:</strong>
+                    {{ booking.instructor.user.get_full_name|default:booking.instructor.user.username }}
+                </p>
+
+                <p><strong>Vehicle:</strong>
+                    {{ booking.vehicle.registration_number }}
+                </p>
+
+                <p><strong>Lesson Date:</strong>
+                    {{ booking.lesson_date|date:"d-m-Y" }}
+                </p>
+
+                <p><strong>Time:</strong>
+                    {{ booking.start_time|time:"h:i A" }} -
+                    {{ booking.end_time|time:"h:i A" }}
+                </p>
+            </div>
+
+            <hr>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="mb-3">
+                    <label class="form-label">Attendance Status</label>
+                    {{ form.status }}
+                    {{ form.status.errors }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Remarks</label>
+                    {{ form.remarks }}
+                    {{ form.remarks.errors }}
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        Save Attendance
+                    </button>
+
+                    <a href="{% url 'manage_attendance' %}"
+                       class="btn btn-secondary">
+                        Cancel
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

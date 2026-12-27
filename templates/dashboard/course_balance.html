@@ -1,0 +1,188 @@
+
+{% extends 'dashboard/admin_base.html' %}
+
+{% block title %}Course Balance | DrivePro{% endblock %}
+
+{% block page_heading %}Course Balance Management{% endblock %}
+
+{% block content %}
+
+<div class="mb-4">
+    <h2 class="fw-bold" style="color:#1455a0;">
+        Course Balance Management
+    </h2>
+
+    <p class="text-muted">
+        Track course fees, payments and outstanding student balances.
+    </p>
+</div>
+
+<!-- Search and Filter -->
+<div class="bg-white p-4 rounded-3 shadow-sm mb-4">
+
+    <form method="GET" class="row g-3 align-items-end">
+
+        <div class="col-md-6">
+
+            <label class="form-label fw-semibold">Search Student</label>
+
+            <input type="text"
+                   name="q"
+                   class="form-control"
+                   placeholder="Enter student name or username"
+                   value="{{ search }}">
+
+        </div>
+
+        <div class="col-md-4">
+
+            <label class="form-label fw-semibold">Payment Status</label>
+
+            <select name="status" class="form-select">
+
+                <option value="">All</option>
+
+                <option value="PAID"
+                    {% if selected_status == 'PAID' %}selected{% endif %}>
+                    Paid
+                </option>
+
+                <option value="PARTIAL"
+                    {% if selected_status == 'PARTIAL' %}selected{% endif %}>
+                    Partial
+                </option>
+
+                <option value="UNPAID"
+                    {% if selected_status == 'UNPAID' %}selected{% endif %}>
+                    Unpaid
+                </option>
+
+            </select>
+
+        </div>
+
+        <div class="col-md-2">
+
+            <button type="submit" class="btn btn-primary w-100">
+                <i class="bi bi-search me-1"></i> Search
+            </button>
+
+        </div>
+
+    </form>
+
+    <div class="mt-3">
+
+        <a href="{% url 'course_balance' %}"
+           class="btn btn-secondary btn-sm">
+            <i class="bi bi-arrow-counterclockwise"></i> Reset
+        </a>
+
+    </div>
+
+</div>
+
+<!-- Course Balance Table -->
+<div class="bg-white p-4 rounded-3 shadow-sm">
+
+    <h5 class="mb-3">Student Course Balances</h5>
+
+    <div class="table-responsive">
+
+        <table class="table table-bordered table-hover align-middle">
+
+            <thead class="table-primary">
+
+                <tr>
+                    <th>#</th>
+                    <th>Student</th>
+                    <th>Course</th>
+                    <th>Enrollment Date</th>
+                    <th>Total Fee</th>
+                    <th>Amount Paid</th>
+                    <th>Remaining Balance</th>
+                    <th>Payment Status</th>
+                    <th>Action</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for enrollment in enrollments %}
+
+                <tr>
+
+                    <td>{{ forloop.counter }}</td>
+
+                    <td>
+                        {{ enrollment.student.user.get_full_name|default:enrollment.student.user.username }}
+                    </td>
+
+                    <td>{{ enrollment.course.name }}</td>
+
+                    <td>{{ enrollment.enrollment_date|date:"d-m-Y" }}</td>
+
+                    <td>₹{{ enrollment.total_fee|floatformat:2 }}</td>
+
+                    <td class="text-success fw-bold">
+                        ₹{{ enrollment.amount_paid|floatformat:2 }}
+                    </td>
+
+                    <td class="text-danger fw-bold">
+                        ₹{{ enrollment.remaining_balance|floatformat:2 }}
+                    </td>
+
+                    <td>
+
+                        {% if enrollment.balance_status == 'PAID' %}
+
+                            <span class="badge bg-success">Paid</span>
+
+                        {% elif enrollment.balance_status == 'PARTIAL' %}
+
+                            <span class="badge bg-warning text-dark">Partial</span>
+
+                        {% else %}
+
+                            <span class="badge bg-danger">Unpaid</span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        <a href="{% url 'add_payment' %}"
+                           class="btn btn-sm btn-primary mb-1">
+                            <i class="bi bi-plus-circle"></i> Add Payment
+                        </a>
+
+                        <a href="{% url 'payment_history' enrollment.id %}"
+                           class="btn btn-sm btn-info mb-1">
+                            <i class="bi bi-clock-history"></i> Payment History
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="9" class="text-center text-muted py-4">
+                        No course enrollments available.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,5 @@
+Django==5.2.20
+PyMySQL==1.2.4
+python-decouple
+xhtml2pdf==0.2.29
+openpyxl

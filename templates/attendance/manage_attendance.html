@@ -1,0 +1,128 @@
+
+{% extends 'dashboard/admin_base.html' %}
+
+{% block title %}Manage Attendance | DrivePro{% endblock %}
+
+{% block page_heading %}Attendance Management{% endblock %}
+
+{% block content %}
+
+<div class="mb-4">
+    <h2 class="fw-bold" style="color:#1455a0;">
+        Attendance Management
+    </h2>
+
+    <p class="text-muted">
+        View and manage student lesson attendance records.
+    </p>
+</div>
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-info alert-dismissible fade show">
+            {{ message }}
+            <button type="button" class="btn-close"
+                    data-bs-dismiss="alert"></button>
+        </div>
+    {% endfor %}
+{% endif %}
+
+<div class="bg-white p-4 rounded-3 shadow-sm">
+
+    <div class="table-responsive">
+
+        <table class="table table-bordered table-hover align-middle">
+
+            <thead class="table-primary">
+
+                <tr>
+                    <th>#</th>
+                    <th>Student</th>
+                    <th>Course</th>
+                    <th>Instructor</th>
+                    <th>Vehicle</th>
+                    <th>Lesson Date</th>
+                    <th>Attendance</th>
+                    <th>Action</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for booking in bookings %}
+
+                <tr>
+
+                    <td>{{ forloop.counter }}</td>
+
+                    <td>
+                        {{ booking.student.user.get_full_name|default:booking.student.user.username }}
+                    </td>
+
+                    <td>{{ booking.course.name }}</td>
+
+                    <td>
+                        {{ booking.instructor.user.get_full_name|default:booking.instructor.user.username }}
+                    </td>
+
+                    <td>{{ booking.vehicle.registration_number }}</td>
+
+                    <td>{{ booking.lesson_date|date:"d-m-Y" }}</td>
+
+                    <td>
+
+                        {% if booking.attendance %}
+
+                            {% if booking.attendance.status == 'PRESENT' %}
+                                <span class="badge bg-success">Present</span>
+                            {% else %}
+                                <span class="badge bg-danger">Absent</span>
+                            {% endif %}
+
+                        {% else %}
+
+                            <span class="badge bg-warning text-dark">
+                                Not Marked
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        <a href="{% url 'mark_attendance' booking.id %}"
+                           class="btn btn-sm btn-primary">
+
+                            {% if booking.attendance %}
+                                <i class="bi bi-pencil-square"></i> Edit
+                            {% else %}
+                                <i class="bi bi-clipboard-check"></i> Mark Attendance
+                            {% endif %}
+
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="8" class="text-center text-muted py-4">
+                        No bookings available.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}
